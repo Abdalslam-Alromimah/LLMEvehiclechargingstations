@@ -1,0 +1,34 @@
+# .github/workflows/mlops-pipeline.yml
+name: MLOps Pipeline
+
+on:
+  push:
+    branches: [main, develop]
+  schedule:
+    - cron: '0 2 * * 0'  # Weekly retraining
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      - name: Run tests
+        run: |
+          python -m pytest tests/
+          
+  train:
+    needs: test
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+    steps:
+      - name: Trigger training pipeline
+        run: |
+          python scripts/trigger_training.py
+          
+  deploy:
+    needs: train
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy to production
+        run: |
+          kubectl apply -f k8s/deployment.yaml

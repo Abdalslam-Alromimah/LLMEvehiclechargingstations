@@ -1,0 +1,97 @@
+# config/config.yaml - Corrected and Secure Configuration
+domain:
+  topic: "Electric Vehicle Charging"
+  description: "Comprehensive knowledge base for EV charging infrastructure, installation, and maintenance"
+
+data_sources:
+  web_scraping:
+    enabled: true
+    urls:
+      - "https://afdc.energy.gov/fuels/electricity-stations"
+      - "https://driveelectric.gov/data-analytics"
+      - "https://driveelectric.gov/resources"
+      - "https://en.wikipedia.org/wiki/Electric_vehicle_battery"
+      - "https://en.wikipedia.org/wiki/Charging_station"
+      - "https://catalog.data.gov/dataset/electric-vehicle-charging-stations"
+      - "https://www.epa.gov/greenvehicles/electric-vehicle-myths"
+    max_pages: 10
+    delay_seconds: 2
+    rate_limit: 1.0
+    
+  pdf_extraction:
+    enabled: true
+    source_dirs:
+      - "./data/pdfs/manuals"
+      - "./data/pdfs/specifications"
+      - "./data/pdfs/user_guides"
+    max_files: 50
+    preserve_layout: true
+
+data_processing:
+  min_text_length: 100
+  max_text_length: 10000
+  language: "en"
+  quality_threshold: 0.5
+  chunk_size: 1000
+  chunk_overlap: 200
+
+model:
+  base_model: "meta-llama/Llama-3-7B"
+  max_length: 2048
+  lora_rank: 16
+  lora_alpha: 32
+  lora_dropout: 0.1
+  target_modules: ["q_proj", "v_proj", "k_proj", "o_proj", "gate_proj", "up_proj", "down_proj"]
+
+training:
+  batch_size: 4
+  gradient_accumulation_steps: 8
+  learning_rate: 2e-4
+  num_epochs: 3
+  warmup_steps: 100
+  eval_steps: 500
+  save_steps: 1000
+  fp16: true
+  use_wandb: false
+  weight_decay: 0.01
+  max_grad_norm: 1.0
+  dataloader_num_workers: 0
+
+dataset_preparation:
+  qa_generation_model: "gpt-3.5-turbo" 
+  qa_generation:
+    enabled: true
+    questions_per_chunk: 3
+    max_retries: 3
+    temperature: 0.7
+  
+  validation_split: 0.1
+  test_split: 0.1
+  random_seed: 42
+evaluation:
+  metrics: ["bleu", "rouge", "bertscore"]
+  sample_size: 100
+  save_predictions: true
+
+deployment:
+  api_server:
+    enabled: true
+    port: 8000
+    workers: 1
+    timeout: 30
+  
+  monitoring:
+    enabled: true
+    metrics_port: 9090
+  
+  authentication:
+    enabled: false
+    jwt_secret: "${eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiYWRtaW4iOnRydWUsImlhdCI6MTUxNjIzOTAyMn0.KMUFsIDTnFmyG3nMiGM6H9FNFUROf3wh7SmqJp-QV30}"
+
+# Global settings
+use_wandb: false
+project_name: "ev-charging-llm"
+experiment_name: null
+
+api_keys:
+ # openai: "${OPENAI_API_KEY}"  # Will load from .env
